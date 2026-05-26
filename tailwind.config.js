@@ -1,0 +1,61 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ["./index.html", "./src/**/*.{js,jsx}"],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Sora', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace'],
+      },
+      colors: {
+        // Deep warm dark palette
+        void:    { DEFAULT: '#0d0e14', 50: '#f4f4f6', 100: '#e9e9ee', 200: '#c8c9d3', 300: '#a7a9ba', 400: '#6b6e87', 500: '#454764', 600: '#2e3050', 700: '#1e2038', 800: '#161828', 900: '#0d0e14' },
+        ember:   { DEFAULT: '#f97316', 50: '#fff7ed', 100: '#ffedd5', 300: '#fdba74', 400: '#fb923c', 500: '#f97316', 600: '#ea580c', 700: '#c2410c' },
+        violet:  { DEFAULT: '#7c3aed', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd', 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9' },
+        frost:   { DEFAULT: '#38bdf8', 300: '#7dd3fc', 400: '#38bdf8', 500: '#0ea5e9' },
+        jade:    { DEFAULT: '#10b981', 300: '#6ee7b7', 400: '#34d399', 500: '#10b981' },
+      },
+      boxShadow: {
+        'glow-ember':  '0 0 20px rgba(249,115,22,0.4), 0 4px 16px rgba(249,115,22,0.2)',
+        'glow-violet': '0 0 20px rgba(124,58,237,0.5), 0 4px 20px rgba(124,58,237,0.25)',
+        'glow-frost':  '0 0 16px rgba(56,189,248,0.35)',
+        'glow-jade':   '0 0 12px rgba(16,185,129,0.4)',
+        'panel':       '0 8px 40px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.05) inset',
+        'bubble-own':  '0 4px 20px rgba(249,115,22,0.3)',
+        'bubble-other':'0 2px 12px rgba(0,0,0,0.3)',
+        'modal':       '0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06)',
+        'input-focus': '0 0 0 2px rgba(249,115,22,0.35), 0 2px 8px rgba(0,0,0,0.3)',
+        'btn':         '0 4px 16px rgba(249,115,22,0.45), 0 1px 3px rgba(0,0,0,0.2)',
+        'btn-hover':   '0 8px 28px rgba(249,115,22,0.6), 0 2px 8px rgba(0,0,0,0.3)',
+      },
+      animation: {
+        'fade-up':    'fadeUp 0.3s cubic-bezier(0.16,1,0.3,1) both',
+        'fade-in':    'fadeIn 0.2s ease-out both',
+        'slide-r':    'slideR 0.3s cubic-bezier(0.16,1,0.3,1) both',
+        'slide-l':    'slideL 0.3s cubic-bezier(0.16,1,0.3,1) both',
+        'pop-in':     'popIn 0.35s cubic-bezier(0.16,1,0.3,1) both',
+        'msg-in-own': 'msgInOwn 0.35s cubic-bezier(0.16,1,0.3,1) both',
+        'msg-in':     'msgIn 0.35s cubic-bezier(0.16,1,0.3,1) both',
+        'pulse-glow': 'pulseGlow 2.5s ease-in-out infinite',
+        'shimmer':    'shimmer 2s ease-in-out infinite',
+        'typing-dot': 'typingDot 1.4s ease-in-out infinite',
+        'spin-slow':  'spin 3s linear infinite',
+        'float':      'float 3s ease-in-out infinite',
+      },
+      keyframes: {
+        fadeUp:     { '0%': { opacity:0, transform:'translateY(10px)' },   '100%': { opacity:1, transform:'translateY(0)' } },
+        fadeIn:     { '0%': { opacity:0 },                                  '100%': { opacity:1 } },
+        slideR:     { '0%': { opacity:0, transform:'translateX(20px)' },   '100%': { opacity:1, transform:'translateX(0)' } },
+        slideL:     { '0%': { opacity:0, transform:'translateX(-20px)' },  '100%': { opacity:1, transform:'translateX(0)' } },
+        popIn:      { '0%': { opacity:0, transform:'scale(0.88)' },        '70%': { transform:'scale(1.03)' }, '100%': { opacity:1, transform:'scale(1)' } },
+        msgInOwn:   { '0%': { opacity:0, transform:'scale(0.9) translateX(12px)' }, '100%': { opacity:1, transform:'scale(1) translateX(0)' } },
+        msgIn:      { '0%': { opacity:0, transform:'scale(0.9) translateX(-12px)' },'100%': { opacity:1, transform:'scale(1) translateX(0)' } },
+        pulseGlow:  { '0%,100%': { opacity:0.6, transform:'scale(1)' },    '50%': { opacity:1, transform:'scale(1.08)' } },
+        shimmer:    { '0%': { backgroundPosition:'-400px 0' },             '100%': { backgroundPosition:'400px 0' } },
+        typingDot:  { '0%,60%,100%': { transform:'translateY(0)', opacity:0.4 }, '30%': { transform:'translateY(-5px)', opacity:1 } },
+        float:      { '0%,100%': { transform:'translateY(0)' },            '50%': { transform:'translateY(-6px)' } },
+      },
+    },
+  },
+  plugins: [],
+}
