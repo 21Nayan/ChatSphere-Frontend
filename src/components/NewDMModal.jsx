@@ -25,26 +25,22 @@ export default function NewDMModal({ onClose, onStartDM, existingDMs }) {
   }, [user])
 
   const filtered = users.filter(u =>
-    u.username.toLowerCase().includes(search.toLowerCase()) ||
+    u.username?.toLowerCase().includes(search.toLowerCase()) ||
     (u.role || '').toLowerCase().includes(search.toLowerCase())
   )
 
   return (
     <div className="modal-overlay">
-      {/* Backdrop */}
       <div className="absolute inset-0 animate-fade-in" style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)' }}
         onClick={onClose} />
 
-      {/* Modal */}
       <div className="relative w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl overflow-hidden animate-pop-in"
         style={{ background: 'var(--bg-panel)', border: '1px solid var(--border-soft)', boxShadow: '0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04) inset' }}>
 
-        {/* Drag handle */}
         <div className="flex justify-center pt-3 pb-1 sm:hidden">
           <div className="w-10 h-1 rounded-full" style={{ background: 'var(--border-soft)' }} />
         </div>
 
-        {/* Header */}
         <div className="px-5 py-4 flex items-start justify-between"
           style={{ borderBottom: '1px solid var(--border-subtle)' }}>
           <div>
@@ -58,7 +54,6 @@ export default function NewDMModal({ onClose, onStartDM, existingDMs }) {
           </button>
         </div>
 
-        {/* Search */}
         <div className="px-4 py-3" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
           <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition-all duration-200"
             style={{ background: 'var(--input-bg)', border: '1.5px solid var(--border-soft)' }}
@@ -84,7 +79,6 @@ export default function NewDMModal({ onClose, onStartDM, existingDMs }) {
           </div>
         </div>
 
-        {/* User list */}
         <div className="max-h-72 overflow-y-auto px-3 py-2">
           {filtered.length === 0 ? (
             <div className="text-center py-8">
@@ -109,8 +103,9 @@ export default function NewDMModal({ onClose, onStartDM, existingDMs }) {
                 <div className="relative flex-shrink-0">
                   <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold
                     transition-transform group-hover/dm:scale-105"
-                    style={{ background: avatarGrad(u.username), boxShadow: '0 3px 10px rgba(0,0,0,0.4)', fontSize: 14 }}>
-                    {u.username[0].toUpperCase()}
+                    style={{ background: avatarGrad(u?.username || ''), boxShadow: '0 3px 10px rgba(0,0,0,0.4)', fontSize: 14 }}>
+                    {/* SAFE: Added optional chaining and charAt */}
+                    {u?.username?.charAt(0)?.toUpperCase() || '?'}
                   </div>
                   <div className="online-dot" />
                 </div>
@@ -130,7 +125,6 @@ export default function NewDMModal({ onClose, onStartDM, existingDMs }) {
           })}
         </div>
 
-        {/* Bottom padding for mobile */}
         <div className="h-safe-bottom sm:h-0" style={{ height: 'env(safe-area-inset-bottom, 0px)' }} />
       </div>
     </div>

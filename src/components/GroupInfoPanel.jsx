@@ -223,9 +223,10 @@ export default function GroupInfoPanel({ group, onClose, onUpdateGroup, allUsers
                   ) : nonMembers.map(u => (
                     <button key={u.id} onClick={() => addMember(u.username)}
                       className="w-full flex items-center gap-4 px-4 py-3 text-left transition-all hover:bg-white/5 border-b border-white/5 last:border-none">
+                      {/* SAFE: Changed u.username[0] to u?.username?.charAt(0) */}
                       <div className="w-8 h-8 rounded-xl flex items-center justify-center text-white text-xs font-black shadow-sm"
-                        style={{ background: avatarGrad(u.username) }}>
-                        {u.username[0].toUpperCase()}
+                        style={{ background: avatarGrad(u?.username || '') }}>
+                        {u?.username?.charAt(0)?.toUpperCase() || '?'}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-bold truncate text-white">{u.username}</p>
@@ -248,9 +249,10 @@ export default function GroupInfoPanel({ group, onClose, onUpdateGroup, allUsers
                   <div key={username}
                     className={`flex items-center gap-4 px-4 py-3 rounded-2xl transition-all border ${isYou ? 'border-blue-500/30 bg-blue-500/5' : 'border-transparent bg-[var(--bg-raised)] hover:-translate-y-0.5 hover:shadow-xl'}`}>
                     <div className="relative flex-shrink-0">
+                      {/* SAFE: Changed username[0] to username?.charAt(0) */}
                       <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white text-sm font-black shadow-md"
-                        style={{ background: isYou ? 'var(--accent-curator)' : avatarGrad(username) }}>
-                        {username[0].toUpperCase()}
+                        style={{ background: isYou ? 'var(--accent-curator)' : avatarGrad(username || '') }}>
+                        {username?.charAt(0)?.toUpperCase() || '?'}
                       </div>
                       <div className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2"
                         style={{ background: '#10b981', borderColor: 'var(--bg-panel)' }}/>

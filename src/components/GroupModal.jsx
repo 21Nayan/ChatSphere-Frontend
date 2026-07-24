@@ -37,11 +37,10 @@ export default function GroupModal({ onClose, onCreateGroup, allUsers = [] }) {
     try {
       const res = await api.post('/chat/rooms', {
         name:            groupName.trim(),
-        description:     '',                                      // ← no fake "5 members" description
+        description:     '',
         type:            'group',
-        memberUsernames: selected.map(u => u.username),          // ← backend adds creator automatically
+        memberUsernames: selected.map(u => u.username),
       })
-      // Use real DB data from response — members is List<String> (usernames)
       onCreateGroup({ ...res.data, icon: groupIcon })
       onClose()
     } catch (err) {
@@ -56,7 +55,6 @@ export default function GroupModal({ onClose, onCreateGroup, allUsers = [] }) {
       <div className="modal-backdrop" onClick={onClose}/>
       <div className="modal-panel animate-modal-in" style={{maxWidth:440}}>
 
-        {/* Header */}
         <div className="modal-header">
           {step===2 && (
             <button onClick={()=>setStep(1)} className="icon-btn w-8 h-8">
@@ -95,7 +93,6 @@ export default function GroupModal({ onClose, onCreateGroup, allUsers = [] }) {
           </button>
         </div>
 
-        {/* ── STEP 1: Pick members ── */}
         {step===1 && (
           <>
             {selected.length>0 && (
@@ -135,8 +132,9 @@ export default function GroupModal({ onClose, onCreateGroup, allUsers = [] }) {
                     style={{animationDelay:`${i*0.04}s`,background:isSel?'rgba(249,115,22,0.07)':'transparent',border:`1px solid ${isSel?'rgba(249,115,22,0.2)':'transparent'}`}}>
                     <div className="relative flex-shrink-0">
                       <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold"
-                        style={{background:avatarGrad(u.username),fontSize:14,boxShadow:'0 2px 8px rgba(0,0,0,0.3)'}}>
-                        {u.username[0].toUpperCase()}
+                        style={{background:avatarGrad(u?.username || ''),fontSize:14,boxShadow:'0 2px 8px rgba(0,0,0,0.3)'}}>
+                        {/* SAFE: Added optional chaining and charAt */}
+                        {u?.username?.charAt(0)?.toUpperCase() || '?'}
                       </div>
                       <div className="online-dot"/>
                     </div>
@@ -164,7 +162,6 @@ export default function GroupModal({ onClose, onCreateGroup, allUsers = [] }) {
           </>
         )}
 
-        {/* ── STEP 2: Name + icon ── */}
         {step===2 && (
           <>
             <div className="modal-body">
@@ -211,7 +208,8 @@ export default function GroupModal({ onClose, onCreateGroup, allUsers = [] }) {
                     style={{background:'rgba(249,115,22,0.08)',border:'1px solid rgba(249,115,22,0.15)'}}>
                     <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
                       style={{background:'linear-gradient(135deg,#ea580c,#f97316)'}}>
-                      {(user?.username||'U')[0].toUpperCase()}
+                      {/* SAFE: Added optional chaining and charAt */}
+                      {(user?.username || 'U').charAt(0).toUpperCase()}
                     </div>
                     <span className="text-xs font-bold flex-1" style={{color:'#fb923c'}}>{user?.username} (You)</span>
                     <span className="pill-ember" style={{fontSize:9}}>Admin</span>
@@ -220,8 +218,9 @@ export default function GroupModal({ onClose, onCreateGroup, allUsers = [] }) {
                     <div key={u.id} className="flex items-center gap-3 px-3 py-2 rounded-xl"
                       style={{background:'var(--bg-raised)',border:'1px solid var(--border-subtle)'}}>
                       <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
-                        style={{background:avatarGrad(u.username)}}>
-                        {u.username[0].toUpperCase()}
+                        style={{background:avatarGrad(u?.username || '')}}>
+                        {/* SAFE: Added optional chaining and charAt */}
+                        {u?.username?.charAt(0)?.toUpperCase() || '?'}
                       </div>
                       <span className="text-xs font-medium flex-1 truncate" style={{color:'var(--text-primary)'}}>{u.username}</span>
                       <span className="text-xs" style={{color:'var(--text-muted)'}}>{u.role||'Member'}</span>

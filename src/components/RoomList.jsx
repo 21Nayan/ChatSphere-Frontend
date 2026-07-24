@@ -18,7 +18,6 @@ function avatarGrad(name = '') {
   return `linear-gradient(135deg, ${a}, ${b})`
 }
 
-// ── Smart Avatar Component: Fixes images not loading ──
 function SafeAvatar({ src, initials, isDM, username, className = "", isAi }) {
   const [hasError, setHasError] = useState(false);
   
@@ -49,7 +48,6 @@ export default function RoomList({
   const [activeTab, setActiveTab] = useState('chat')
   const [ctxMenu, setCtxMenu] = useState(null)
 
-  // ── FIX: Robust URL Helper with slash-sanitization ──
   const getAvatarUrl = (path) => {
     if (!path) return null;
     if (path.startsWith('http')) return path;
@@ -57,20 +55,17 @@ export default function RoomList({
     return `${BASE_URL}${cleanPath}`;
   };
 
-  // ── NEW: Dynamic AI Injection and Privacy Fix ──
-  // This intercepts the DMs list and ensures the AI chat is completely private to this user
   const processedDms = useMemo(() => {
     const aiIdentifier = user ? `${user.id || user.username}_SphereAI` : 'Sphere AI';
     let hasAi = false;
     
-    // Map through existing DMs to find and fix the AI object
     const updated = dms.map(dm => {
         const otherName = dm.otherUser?.username?.replace(/\s/g, '').toLowerCase() || '';
         if (otherName === 'sphereai' || dm.dmKey === 'Sphere AI' || dm.dmKey?.includes('SphereAI')) {
             hasAi = true;
             return {
                 ...dm,
-                dmKey: aiIdentifier, // Force the private key
+                dmKey: aiIdentifier, 
                 otherUser: {
                     ...dm.otherUser,
                     username: 'Sphere AI',
@@ -83,7 +78,6 @@ export default function RoomList({
         return dm;
     });
 
-    // If the API didn't return the AI (new user), inject it at the top
     if (!hasAi && user) {
         updated.unshift({
             dmKey: aiIdentifier,
@@ -99,7 +93,6 @@ export default function RoomList({
     return updated;
   }, [dms, user]);
 
-  // ── Build pinned items logic ──
   const pinnedItems = pinnedChats.map(key => {
     if (key.startsWith('room_')) {
       const roomId = Number(key.replace('room_', ''))
@@ -127,9 +120,8 @@ export default function RoomList({
   return (
     <>
       <div className="w-72 md:w-72 h-full flex flex-col sidebar border-r transition-all duration-300" 
-           style={{ background: 'var(--bg-base)', borderColor: 'var(--border-subtle)' }}>
+            style={{ background: 'var(--bg-base)', borderColor: 'var(--border-subtle)' }}>
 
-        {/* ── Brand header ── */}
         <div className="px-5 pt-8 pb-4 flex-shrink-0">
           <div className="flex items-center gap-3 mb-8 relative">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-lg transition-transform hover:scale-110 active:scale-95 cursor-pointer"
@@ -155,7 +147,6 @@ export default function RoomList({
             <span className="text-lg">+</span> NEW MESSAGE
           </button>
 
-          {/* ── Link Bar with Icons ── */}
           <div className="flex items-center gap-6 px-2 mb-4 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
             {[
               { 
@@ -200,7 +191,8 @@ export default function RoomList({
                           style={isActive ? { background: 'var(--bg-panel)', borderColor: 'var(--border-soft)' } : {}}>
                           <SafeAvatar 
                             src={getAvatarUrl(isDM ? (item.otherUser?.avatar || item.otherUser?.imageUrl) : (item.imageUrl || item.avatar))}
-                            initials={(isDM ? (item.otherUser?.displayName || item.otherUser?.username) : item.name)?.[0]?.toUpperCase()}
+                            /* SAFE: Added optional chaining and charAt */
+                            initials={(isDM ? (item.otherUser?.displayName || item.otherUser?.username) : item.name)?.charAt(0)?.toUpperCase() || '?'}
                             username={isDM ? item.otherUser?.username : item.name}
                             isDM={isDM}
                             isAi={isAi}
@@ -224,7 +216,6 @@ export default function RoomList({
               <div>
                 <SectionTitle>RECENT CHATS</SectionTitle>
                 <div className="space-y-1">
-                  {/* USE PROCESSED DMS HERE */}
                   {processedDms.map(dm => {
                     const isActive = activeType === 'dm' && activeRoom?.dmKey === dm.dmKey;
                     const pinned = isPinned(dm.dmKey);
@@ -237,7 +228,8 @@ export default function RoomList({
                           <div className="relative">
                             <SafeAvatar 
                               src={getAvatarUrl(dm.otherUser?.avatar || dm.otherUser?.imageUrl)}
-                              initials={(dm.otherUser?.displayName || dm.otherUser?.username)?.[0].toUpperCase()}
+                              /* SAFE: Added optional chaining and charAt */
+                              initials={(dm.otherUser?.displayName || dm.otherUser?.username)?.charAt(0)?.toUpperCase() || '?'}
                               username={dm.otherUser?.username}
                               isDM={true}
                               isAi={isAi}
@@ -274,7 +266,8 @@ export default function RoomList({
                             style={isActive ? { background: 'var(--bg-panel)', borderColor: 'var(--border-soft)' } : {}}>
                             <SafeAvatar 
                               src={getAvatarUrl(group.imageUrl || group.avatar)}
-                              initials={group.name?.[0].toUpperCase()}
+                              /* SAFE: Added optional chaining and charAt */
+                              initials={group.name?.charAt(0)?.toUpperCase() || '?'}
                               username={group.name}
                               isDM={false}
                               className="group-hover:scale-110"
@@ -293,7 +286,6 @@ export default function RoomList({
             </div>
           )}
 
-          {/* Contacts Tab */}
           {activeTab === 'contacts' && (
             <div className="pt-2 space-y-3">
               <button onClick={() => onOpenContact?.()}
@@ -307,7 +299,8 @@ export default function RoomList({
                     style={{ background: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}>
                     <div className="w-10 h-10 rounded-full flex items-center justify-center text-white text-[11px] font-black flex-shrink-0 shadow-sm transition-all duration-300"
                       style={{ background: avatarGrad(c.name) }}>
-                      {(c.name || '?')[0].toUpperCase()}
+                      {/* SAFE: Added optional chaining and charAt */}
+                      {(c?.name || '?').charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-[13px] font-bold truncate" style={{ color: 'var(--text-primary)' }}>{c.name}</p>
@@ -320,7 +313,6 @@ export default function RoomList({
           )}
         </div>
 
-        {/* User Footer */}
         <div className="p-4 border-t transition-all duration-300" style={{ background: 'var(--bg-panel)', borderTopColor: 'var(--border-subtle)' }}>
           <div onClick={onOpenProfile} 
                className="rounded-[24px] p-3 flex items-center gap-3 transition-all cursor-pointer border border-transparent hover:bg-[var(--bg-hover)] hover:border-[var(--border-soft)] hover:shadow-2xl hover:-translate-y-1 group/footer" 
@@ -328,7 +320,8 @@ export default function RoomList({
              <div className="relative flex-shrink-0 transition-transform group-hover/footer:scale-105">
                 <SafeAvatar 
                    src={getAvatarUrl(user?.avatar || user?.imageUrl)}
-                   initials={(user?.displayName || user?.username || 'U')[0].toUpperCase()}
+                   /* SAFE: Added optional chaining and charAt */
+                   initials={(user?.displayName || user?.username || 'U').charAt(0).toUpperCase()}
                    username={user?.username}
                    isDM={false}
                 />
@@ -344,7 +337,6 @@ export default function RoomList({
         </div>
       </div>
 
-      {/* Pinned Context Menu */}
       {ctxMenu && (
         <>
           <div className="fixed inset-0 z-40" onClick={closeCtx}/>
