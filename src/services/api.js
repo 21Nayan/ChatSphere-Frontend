@@ -81,13 +81,13 @@ export const chatAPI = {
   getOnlineUsers: ()                 => api.get('/chat/users/online'),
   getAllUsers:    ()                 => api.get('/chat/users'),
   
-  // 🌟 FIX: Updated paths to match backend controller routes
-  updateProfile:  (updates)          => api.put('/chat/users/me', updates),
-  setOnline:      ()                 => api.post('/chat/users/online'),
-  setOffline:     ()                 => api.post('/chat/users/logout'),
-  updatePrivacy:  (lastSeenPrivacy)  => api.put('/chat/users/privacy', { lastSeenPrivacy }),
-  heartbeat:      ()                 => api.post('/chat/users/heartbeat'),
-  getLastSeen:    (username)         => api.get(`/chat/users/${username}/lastseen`),
+  // 🌟 Corrected user endpoints matching the UserController perfectly
+  updateProfile:  (updates)          => api.put('/users/me', updates),
+  setOnline:      ()                 => api.post('/users/online'),
+  setOffline:     ()                 => api.post('/users/logout'),
+  updatePrivacy:  (lastSeenPrivacy)  => api.put('/users/privacy', { lastSeenPrivacy }),
+  heartbeat:      ()                 => api.post('/users/heartbeat'),
+  getLastSeen:    (username)         => api.get(`/users/${username}/lastseen`),
 
   uploadFile: (file, context, threadId) => {
     const form = new FormData()
