@@ -1,12 +1,11 @@
 import axios from 'axios'
 
 // ── SECURED: Dynamic Base URL via Environment Variables ──────
-// This pulls the URL from your .env file locally, or from your 
-// hosting provider's dashboard in production. It defaults to localhost as a fallback.
-const serverUrl = import.meta.env.VITE_API_URL || 'http://localhost:8081';
-const BASE_URL = `${serverUrl}/api`;
+const rawServerUrl = import.meta.env.VITE_API_URL || 'https://chatsphere-backend-817v.onrender.com';
+const secureServerUrl = rawServerUrl.replace(/^http:\/\//, 'https://');
+const BASE_URL = `${secureServerUrl}/api`;
 
-// ── NEW: AI Identity Constants ───────────────────────────────
+// ── AI Identity Constants ─────────────────────────────────────
 export const SPHERE_AI_ID = 999;
 export const SPHERE_AI_USERNAME = 'SphereAI';
 
@@ -56,10 +55,10 @@ export function getDMKey(id1, id2) {
 //  AUTH API
 // ─────────────────────────────────────────────────────────────
 export const authAPI = {
-  login:           (credentials) => api.post('/auth/login', credentials),
-  register:        (userData)    => api.post('/auth/register', userData),
+  login:          (credentials) => api.post('/auth/login', credentials),
+  register:       (userData)    => api.post('/auth/register', userData),
   
-  // ── UPDATED: Username-based Recovery Protocols ──
+  // ── Username-based Recovery Protocols ──
   forgotPassword: (username) => api.post('/auth/forgot-password', { username }),
   resetPassword:  (data) => api.post('/auth/reset-password', data),
 }
@@ -119,8 +118,6 @@ export const groupsAPI = {
   removeAdmin:  (roomId, username)    => api.delete(`/chat/rooms/${roomId}/admins/${username}`),
 
   addMember:    (roomId, username)    => api.post(`/chat/rooms/${roomId}/members/${username}`),
-  
-  // FIX APPLIED HERE: Added 'api.' before 'delete'
   removeMember: (roomId, username)    => api.delete(`/chat/rooms/${roomId}/members/${username}`),
 
   uploadGroupImage: (groupId, formData) => 
