@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { chatAPI } from '../services/api'
 
-const BASE_URL = 'http://localhost:8081'; 
+const BASE_URL = 'https://chatsphere-backend-817v.onrender.com/'; 
 
 // ── Shared helpers ────────────────────────────────────────────
 function formatTime(ts) {
