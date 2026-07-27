@@ -2,11 +2,9 @@ import { useState, useRef, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { chatAPI } from '../services/api'
 
-
 const BASE_URL = 'https://chatsphere-backend-817v.onrender.com'; 
 
 // ── Shared helpers ────────────────────────────────────────────
-
 
 function formatTime(ts) {
   if (!ts) return ''
@@ -32,20 +30,24 @@ function formatSize(bytes = 0) {
   if (bytes < 1048576)      return (bytes / 1024).toFixed(1) + ' KB'
   return (bytes / 1048576).toFixed(1) + ' MB'
 }
+
 function getInitials(name = '') {
   if (!name) return '?';
   return name.split(/[.\s_-]/).map(n => n[0]).join('').toUpperCase().slice(0, 2)
 }
+
 const AVATAR_COLORS = [
   ['#f97316','#fb923c'], ['#8b5cf6','#a78bfa'], ['#38bdf8','#7dd3fc'],
   ['#10b981','#34d399'], ['#ec4899','#f472b6'], ['#f59e0b','#fbbf24'],
 ]
+
 function avatarGrad(name = '') {
   let h = 0
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) & 0xffff
   const [a, b] = AVATAR_COLORS[h % AVATAR_COLORS.length]
   return `linear-gradient(135deg, ${a}, ${b})`
 }
+
 function accentColor(name = '') {
   let h = 0
   for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) & 0xffff
@@ -56,7 +58,7 @@ function accentColor(name = '') {
 const isAudioFile = (url) => {
   if (!url) return false;
   const path = url.toLowerCase();
-  return path.endsWith('.webm') || path.endsWith('.mp3') || path.endsWith('.wav') || path.endsWith('.m4a') || path.endsWith('.ogg');
+  return path.endsWith('.webm') || path.endsWith('.mp3') || path.endsWith('.wav') || path.endsWith('.m4a') || path.endsWith('.ogg') || path.endsWith('.mp4');
 };
 
 // ── Smart Avatar Component: Prevents broken images ──
@@ -186,7 +188,7 @@ function ContextMenu({ x, y, isOwn, message, onAction, onClose }) {
 // ─────────────────────────────────────────────────────────────
 export function LastSeenText({ isOnline, lastSeen, hidden }) {
   if (hidden) return <span className="text-slate-400">last seen: hidden</span>
-  if (isOnline) return <span className="text-emerald-500 font-bold">● online</span>
+  if (isOnline) return <span className="textemerald-500 font-bold">● online</span>
   if (!lastSeen) return <span className="text-slate-400">offline</span>
 
   const diff = Date.now() - new Date(lastSeen).getTime()
@@ -544,24 +546,43 @@ export default function MessageInput({ onSend, onTyping, disabled, roomName, act
     } catch { setUploadErr('Transfer failed.'); setAttFile(null); } finally { setUploading(false); }
   }
 
+  
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mr = new MediaRecorder(stream); chunksRef.current = [];
+      
+      // Detect if the user is on an iPhone/Safari or a PC/Android
+      let mimeType = '';
+      if (MediaRecorder.isTypeSupported('audio/webm')) {
+        mimeType = 'audio/webm';
+      } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
+        mimeType = 'audio/mp4'; // iOS Safari requires this
+      }
+
+      // Start recording with the correct format for their specific device
+      const mr = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      chunksRef.current = [];
       mr.ondataavailable = e => chunksRef.current.push(e.data);
+      
       mr.onstop = async () => {
-        const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
-        const file = new File([blob], 'voice_note.webm', { type: 'audio/webm' });
+        // Fallback checks to ensure we use the absolute correct extension
+        const actualMime = mimeType || chunksRef.current[0]?.type || 'audio/mp4';
+        const isApple = actualMime.includes('mp4') || actualMime.includes('m4a');
+        const finalExtension = isApple ? 'm4a' : 'webm';
+
+        const blob = new Blob(chunksRef.current, { type: actualMime });
+        const file = new File([blob], `voice_note.${finalExtension}`, { type: actualMime });
         
         setUploading(true);
         try {
           const res = await chatAPI.uploadFile(file, activeType === 'dm' ? 'dm' : 'group', threadId);
-          onSend('', { url: res.data.url, name: 'voice_note.webm', type: 'audio/webm', size: blob.size });
+          onSend('', { url: res.data.url, name: file.name, type: actualMime, size: blob.size });
         } catch { setUploadErr('Voice Sync Failed'); }
         finally { setUploading(false); }
         
         stream.getTracks().forEach(t => t.stop());
       };
+      
       mr.start(); mediaRef.current = mr; setRecording(true); setRecSeconds(0);
       timerRef.current = setInterval(() => setRecSeconds(s => s + 1), 1000);
     } catch { setUploadErr('Mic blocked'); }
@@ -589,7 +610,7 @@ export default function MessageInput({ onSend, onTyping, disabled, roomName, act
         <textarea 
           rows={1} 
           value={text} 
-          disabled={disabled} // 🌟 FIX: Lock text area
+          disabled={disabled} 
           onChange={e => {
             setText(e.target.value);
             e.target.style.height = 'auto';
