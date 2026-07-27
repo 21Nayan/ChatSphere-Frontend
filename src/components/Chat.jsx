@@ -2,13 +2,31 @@ import { useState, useRef, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { chatAPI } from '../services/api'
 
-const BASE_URL = 'https://chatsphere-backend-817v.onrender.com/'; 
+
+const BASE_URL = 'https://chatsphere-backend-817v.onrender.com'; 
 
 // ── Shared helpers ────────────────────────────────────────────
+
+
 function formatTime(ts) {
   if (!ts) return ''
-  return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  let parsedDate;
+  
+  if (Array.isArray(ts)) {
+    // If Spring Boot sends an array: [yyyy, mm, dd, hh, min, ss]
+    const [y, m, d, h, min, s] = ts;
+    parsedDate = new Date(Date.UTC(y, m - 1, d, h, min, s || 0));
+  } else if (typeof ts === 'string') {
+    // If Spring Boot sends a string, ensure it has a 'Z' to mark it as UTC
+    const tzFixed = ts.endsWith('Z') || ts.includes('+') ? ts : ts + 'Z';
+    parsedDate = new Date(tzFixed);
+  } else {
+    parsedDate = new Date(ts);
+  }
+  
+  return parsedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 }
+
 function formatSize(bytes = 0) {
   if (bytes < 1024)         return bytes + ' B'
   if (bytes < 1048576)      return (bytes / 1024).toFixed(1) + ' KB'
@@ -550,7 +568,7 @@ export default function MessageInput({ onSend, onTyping, disabled, roomName, act
   }
 
   return (
-    // 🌟 FIX: Add opacity and pointer-events-none when disabled
+    
     <div className={`transition-all duration-300 ${disabled ? 'opacity-50 pointer-events-none grayscale' : ''}`} style={{ background: 'var(--bg-panel)' }}>
       {attFile && (
         <div className="mb-4 flex items-center gap-4 p-3 rounded-3xl animate-fade-in mx-1 border" style={{ background: 'var(--surface-04)', borderColor: 'var(--border-subtle)' }}>
