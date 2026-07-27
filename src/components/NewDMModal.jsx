@@ -30,18 +30,20 @@ export default function NewDMModal({ onClose, onStartDM, existingDMs }) {
   )
 
   return (
-    <div className="modal-overlay">
+    // 🌟 FIX 1: Make wrapper fixed, stick to bottom on mobile (items-end), center on desktop (sm:items-center)
+    <div className="fixed inset-0 z-[200] flex justify-center items-end sm:items-center p-0 sm:p-4">
       <div className="absolute inset-0 animate-fade-in" style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)' }}
         onClick={onClose} />
 
-      <div className="relative w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl overflow-hidden animate-pop-in"
+      {/* 🌟 FIX 2: Added flex flex-col and max-h-[85vh] to constrain modal height to viewport */}
+      <div className="relative w-full sm:max-w-sm flex flex-col rounded-t-3xl sm:rounded-2xl overflow-hidden animate-pop-in max-h-[85vh] sm:max-h-[80vh]"
         style={{ background: 'var(--bg-panel)', border: '1px solid var(--border-soft)', boxShadow: '0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04) inset' }}>
 
-        <div className="flex justify-center pt-3 pb-1 sm:hidden">
+        <div className="flex justify-center pt-3 pb-1 sm:hidden flex-shrink-0">
           <div className="w-10 h-1 rounded-full" style={{ background: 'var(--border-soft)' }} />
         </div>
 
-        <div className="px-5 py-4 flex items-start justify-between"
+        <div className="px-5 py-4 flex items-start justify-between flex-shrink-0"
           style={{ borderBottom: '1px solid var(--border-subtle)' }}>
           <div>
             <h2 className="font-extrabold text-sm tracking-tight" style={{ color: 'var(--text-primary)' }}>New Direct Message</h2>
@@ -54,7 +56,7 @@ export default function NewDMModal({ onClose, onStartDM, existingDMs }) {
           </button>
         </div>
 
-        <div className="px-4 py-3" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+        <div className="px-4 py-3 flex-shrink-0" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
           <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl transition-all duration-200"
             style={{ background: 'var(--input-bg)', border: '1.5px solid var(--border-soft)' }}
             id="dm-search-wrap">
@@ -79,7 +81,8 @@ export default function NewDMModal({ onClose, onStartDM, existingDMs }) {
           </div>
         </div>
 
-        <div className="max-h-72 overflow-y-auto px-3 py-2">
+        {/* 🌟 FIX 3: Replaced max-h-72 with flex-1 and min-h-0 so the list takes up remaining space and scrolls */}
+        <div className="flex-1 overflow-y-auto min-h-0 px-3 py-2">
           {filtered.length === 0 ? (
             <div className="text-center py-8">
               <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>No users found</p>
@@ -104,7 +107,6 @@ export default function NewDMModal({ onClose, onStartDM, existingDMs }) {
                   <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold
                     transition-transform group-hover/dm:scale-105"
                     style={{ background: avatarGrad(u?.username || ''), boxShadow: '0 3px 10px rgba(0,0,0,0.4)', fontSize: 14 }}>
-                    {/* SAFE: Added optional chaining and charAt */}
                     {u?.username?.charAt(0)?.toUpperCase() || '?'}
                   </div>
                   <div className="online-dot" />
@@ -125,7 +127,7 @@ export default function NewDMModal({ onClose, onStartDM, existingDMs }) {
           })}
         </div>
 
-        <div className="h-safe-bottom sm:h-0" style={{ height: 'env(safe-area-inset-bottom, 0px)' }} />
+        <div className="h-safe-bottom sm:h-0 flex-shrink-0" style={{ height: 'env(safe-area-inset-bottom, 0px)' }} />
       </div>
     </div>
   )
