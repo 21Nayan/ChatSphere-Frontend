@@ -38,7 +38,7 @@ export default function ChatPage() {
   const [allUsers,        setAllUsers]     = useState([])
   const [onlineUsers,     setOnlineUsers]  = useState([])
   const [pinnedChats,     setPinnedChats]  = useState([])
-  const [dms,             setDMs]           = useState([])
+  const [dms,             setDMs]          = useState([])
   const [activeRoom,      setActiveRoom]   = useState(null)
   const [activeType,      setActiveType]   = useState('group')
   const [wsConnected,     setWsConnected]  = useState(false)
@@ -200,7 +200,8 @@ export default function ChatPage() {
 
   // ── Layout Rendering ───────────────────────────────────────────
   return (
-    <div className="h-screen flex overflow-hidden relative transition-colors duration-500" style={{ background: 'var(--bg-base)' }}>
+    // 🌟 FIX: h-[100dvh] ensures it sizes perfectly above the mobile keyboard
+    <div className="h-[100dvh] flex overflow-hidden relative transition-colors duration-500" style={{ background: 'var(--bg-base)' }}>
       
       {/* Mobile Overlays */}
       {(sidebarOpen || onlineOpen) && (
