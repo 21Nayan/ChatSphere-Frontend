@@ -492,12 +492,12 @@ export function MessageItem({ message, prevMessage, onDelete, onReply, onForward
 // ─────────────────────────────────────────────────────────────
 export default function MessageInput({ onSend, onTyping, disabled, roomName, activeType, threadId }) {
   const [text,          setText]       = useState('')
-  const [attFile,      setAttFile]    = useState(null)
-  const [attUrl,       setAttUrl]     = useState(null)
-  const [uploading,    setUploading]  = useState(false)
-  const [uploadErr,    setUploadErr]  = useState('')
-  const [recording,    setRecording]  = useState(false)
-  const [recSeconds,   setRecSeconds] = useState(0)
+  const [attFile,       setAttFile]    = useState(null)
+  const [attUrl,        setAttUrl]     = useState(null)
+  const [uploading,     setUploading]  = useState(false)
+  const [uploadErr,     setUploadErr]  = useState('')
+  const [recording,     setRecording]  = useState(false)
+  const [recSeconds,    setRecSeconds] = useState(0)
   const mediaRef     = useRef(null)
   const chunksRef     = useRef([])
   const timerRef     = useRef(null)
@@ -550,7 +550,8 @@ export default function MessageInput({ onSend, onTyping, disabled, roomName, act
   }
 
   return (
-    <div className="transition-colors duration-300" style={{ background: 'var(--bg-panel)' }}>
+    // 🌟 FIX: Add opacity and pointer-events-none when disabled
+    <div className={`transition-all duration-300 ${disabled ? 'opacity-50 pointer-events-none grayscale' : ''}`} style={{ background: 'var(--bg-panel)' }}>
       {attFile && (
         <div className="mb-4 flex items-center gap-4 p-3 rounded-3xl animate-fade-in mx-1 border" style={{ background: 'var(--surface-04)', borderColor: 'var(--border-subtle)' }}>
           <FileTypeBadge type={attFile.type}/>
@@ -558,37 +559,38 @@ export default function MessageInput({ onSend, onTyping, disabled, roomName, act
             <p className="text-xs font-black uppercase truncate" style={{ color: 'var(--text-primary)' }}>{attFile.name}</p>
             <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{uploading ? 'Syncing...' : 'Ready'}</p>
           </div>
-          <button onClick={() => { setAttFile(null); setAttUrl(null); }} className="text-rose-500 font-bold p-2 hover:bg-white/5 rounded-full transition-colors">✕</button>
+          <button onClick={() => { setAttFile(null); setAttUrl(null); }} disabled={disabled} className="text-rose-500 font-bold p-2 hover:bg-white/5 rounded-full transition-colors">✕</button>
         </div>
       )}
 
       <div className="flex items-center gap-3 rounded-full px-6 py-1.5 border transition-all duration-300 focus-within:bg-white dark:focus-within:bg-black focus-within:shadow-xl focus-within:shadow-blue-500/10" 
             style={{ background: 'var(--surface-04)', borderColor: 'var(--border-soft)' }}>
-        <input ref={fileRef} type="file" className="hidden" onChange={handleFilePick}/>
-        <button onClick={() => fileRef.current?.click()} className="text-slate-400 hover:text-blue-600 transition-colors text-2xl font-light hover:scale-125">+</button>
+        <input ref={fileRef} type="file" className="hidden" onChange={handleFilePick} disabled={disabled}/>
+        <button onClick={() => fileRef.current?.click()} disabled={disabled} className="text-slate-400 hover:text-blue-600 transition-colors text-2xl font-light hover:scale-125">+</button>
         
         <textarea 
           rows={1} 
           value={text} 
+          disabled={disabled} // 🌟 FIX: Lock text area
           onChange={e => {
             setText(e.target.value);
             e.target.style.height = 'auto';
             e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
             onTyping?.();
           }}
-          onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
-          placeholder={isAiChat ? "Ask Sphere AI..." : "Write a message..."} 
+          onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if(!disabled) handleSend(); } }}
+          placeholder={disabled ? "Sphere AI is typing..." : (isAiChat ? "Ask Sphere AI..." : "Write a message...")} 
           className="flex-1 bg-transparent border-none outline-none py-3 text-[14px] font-medium resize-none transition-colors duration-300"
           style={{ color: 'var(--text-primary)' }}
         />
 
         {!text.trim() && !attUrl ? (
-          <button onClick={recording ? () => { mediaRef.current.stop(); setRecording(false); clearInterval(timerRef.current); } : startRecording} 
+          <button disabled={disabled} onClick={recording ? () => { mediaRef.current.stop(); setRecording(false); clearInterval(timerRef.current); } : startRecording} 
             className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${recording ? 'bg-rose-500 text-white animate-pulse' : 'text-slate-400 hover:bg-white/10 hover:text-slate-200'}`}>
             {recording ? '■' : <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 1v11m0 0a3 3 0 100-6 3 3 0 000 6zm7-3a7 7 0 01-14 0" strokeWidth={2} strokeLinecap="round"/></svg>}
           </button>
         ) : (
-          <button onClick={handleSend} disabled={uploading} className="bg-blue-600 hover:bg-blue-700 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition-all">
+          <button onClick={handleSend} disabled={uploading || disabled} className="bg-blue-600 hover:bg-blue-700 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition-all">
             <svg width="16" height="16" fill="white" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
           </button>
         )}
