@@ -580,7 +580,7 @@ export default function MessageInput({ onSend, onTyping, disabled, roomName, act
           }}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if(!disabled) handleSend(); } }}
           placeholder={disabled ? "Sphere AI is typing..." : (isAiChat ? "Ask Sphere AI..." : "Write a message...")} 
-          className="flex-1 bg-transparent border-none outline-none py-3 text-[14px] font-medium resize-none transition-colors duration-300"
+          className="flex-1 bg-transparent border-none outline-none py-3 text-[16px] md:text-[14px] font-medium resize-none transition-colors duration-300"
           style={{ color: 'var(--text-primary)' }}
         />
 
