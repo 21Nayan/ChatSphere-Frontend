@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 // ── SECURED: Dynamic Base URL via Environment Variables ──────
-const rawServerUrl = import.meta.env.VITE_API_URL || 'https://chatsphere-backend-817v.onrender.com';
+const rawServerUrl = 'https://chatsphere-backend-817v.onrender.com';
 const secureServerUrl = rawServerUrl.replace(/^http:\/\//, 'https://');
 const BASE_URL = `${secureServerUrl}/api`;
 
