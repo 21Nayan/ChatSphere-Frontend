@@ -11,7 +11,8 @@ function PrivateRoute({ children }) {
 
   // ── REDESIGNED: Premium Blue Loading Screen ──
   if (loading) return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-6" style={{ background: 'var(--bg-base)' }}>
+    // 🌟 FIX: Changed min-h-screen to min-h-[100dvh] for mobile browsers
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center gap-6" style={{ background: 'var(--bg-base)' }}>
       {/* Blue Sparkle Logo Animation */}
       <div className="w-16 h-16 rounded-2xl flex items-center justify-center animate-pulse"
         style={{ 
