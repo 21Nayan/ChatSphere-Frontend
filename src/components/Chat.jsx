@@ -11,11 +11,9 @@ function formatTime(ts) {
   let parsedDate;
   
   if (Array.isArray(ts)) {
-    // If Spring Boot sends an array: [yyyy, mm, dd, hh, min, ss]
     const [y, m, d, h, min, s] = ts;
     parsedDate = new Date(Date.UTC(y, m - 1, d, h, min, s || 0));
   } else if (typeof ts === 'string') {
-    // If Spring Boot sends a string, ensure it has a 'Z' to mark it as UTC
     const tzFixed = ts.endsWith('Z') || ts.includes('+') ? ts : ts + 'Z';
     parsedDate = new Date(tzFixed);
   } else {
@@ -54,14 +52,12 @@ function accentColor(name = '') {
   return AVATAR_COLORS[h % AVATAR_COLORS.length][0]
 }
 
-// ── NEW: Audio Detection Helper ──
 const isAudioFile = (url) => {
   if (!url) return false;
   const path = url.toLowerCase();
   return path.endsWith('.webm') || path.endsWith('.mp3') || path.endsWith('.wav') || path.endsWith('.m4a') || path.endsWith('.ogg') || path.endsWith('.mp4');
 };
 
-// ── Smart Avatar Component: Prevents broken images ──
 function SafeAvatar({ src, initials, username, className = "", isAi }) {
   const [hasError, setHasError] = useState(false);
   return (
@@ -90,7 +86,7 @@ function FileTypeBadge({ type }) {
   )
 }
 
-// ── NEW: Premium Voice Player Component ──
+// ── Voice Player Component with "Infinitys" Fix ──
 function VoicePlayer({ url, isOwn }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -104,6 +100,9 @@ function VoicePlayer({ url, isOwn }) {
     else audioRef.current.play();
     setIsPlaying(!isPlaying);
   };
+
+  // 🌟 FIX: Safely calculate duration, handling NaN or Infinity gracefully
+  const validDuration = (duration && Number.isFinite(duration)) ? Math.floor(duration) : 0;
 
   return (
     <div className={`flex items-center gap-3 p-3 rounded-2xl min-w-[220px] transition-all duration-300 ${isOwn ? 'bg-white/10' : 'bg-black/5'}`} 
@@ -123,7 +122,7 @@ function VoicePlayer({ url, isOwn }) {
         <div className="flex justify-between mt-1.5">
            <span className={`text-[9px] font-black uppercase tracking-widest ${isOwn ? 'text-white/60' : 'text-slate-400'}`}>Voice Note</span>
            <span className={`text-[9px] font-bold ${isOwn ? 'text-white/80' : 'text-slate-500'}`}>
-             {duration ? `${Math.floor(duration)}s` : '0s'}
+             {validDuration ? `${validDuration}s` : '0s'}
            </span>
         </div>
       </div>
@@ -131,8 +130,16 @@ function VoicePlayer({ url, isOwn }) {
       <audio 
         ref={audioRef} 
         src={url} 
-        onTimeUpdate={() => setProgress((audioRef.current.currentTime / audioRef.current.duration) * 100)}
-        onLoadedMetadata={() => setDuration(audioRef.current.duration)}
+        onTimeUpdate={() => {
+          if (audioRef.current?.duration && Number.isFinite(audioRef.current.duration)) {
+            setProgress((audioRef.current.currentTime / audioRef.current.duration) * 100);
+          }
+        }}
+        onLoadedMetadata={() => {
+          if (audioRef.current?.duration && Number.isFinite(audioRef.current.duration)) {
+            setDuration(audioRef.current.duration);
+          }
+        }}
         onEnded={() => { setIsPlaying(false); setProgress(0); }}
         className="hidden"
       />
@@ -183,12 +190,9 @@ function ContextMenu({ x, y, isOwn, message, onAction, onClose }) {
   )
 }
 
-// ─────────────────────────────────────────────────────────────
-//  LAST SEEN TEXT
-// ─────────────────────────────────────────────────────────────
 export function LastSeenText({ isOnline, lastSeen, hidden }) {
   if (hidden) return <span className="text-slate-400">last seen: hidden</span>
-  if (isOnline) return <span className="textemerald-500 font-bold">● online</span>
+  if (isOnline) return <span className="text-emerald-500 font-bold">● online</span>
   if (!lastSeen) return <span className="text-slate-400">offline</span>
 
   const diff = Date.now() - new Date(lastSeen).getTime()
@@ -220,9 +224,6 @@ export function ReplyBanner({ replyTo, onCancel }) {
   )
 }
 
-// ─────────────────────────────────────────────────────────────
-//  IN-APP EMAIL DRAFT MODAL
-// ─────────────────────────────────────────────────────────────
 function EmailDraftModal({ message, onClose }) {
   const { user } = useAuth();
   const [fromEmail, setFromEmail] = useState(user?.email || '');
@@ -284,9 +285,6 @@ function EmailDraftModal({ message, onClose }) {
   )
 }
 
-// ─────────────────────────────────────────────────────────────
-//  EXTERNAL SHARE MODAL
-// ─────────────────────────────────────────────────────────────
 function ShareModal({ message, onClose, onOpenEmail }) {
   const shareLinks = [
     { name: 'Email', icon: '📧', color: '#3b82f6', action: () => { onOpenEmail(); onClose(); } },
@@ -313,9 +311,6 @@ function ShareModal({ message, onClose, onOpenEmail }) {
   )
 }
 
-// ─────────────────────────────────────────────────────────────
-//  FORWARD MODAL
-// ─────────────────────────────────────────────────────────────
 function ForwardModal({ message, rooms, dms, contacts, onForward, onClose }) {
   const [selected, setSelected] = useState(null);
   const [search, setSearch] = useState('');
@@ -366,9 +361,6 @@ function ForwardModal({ message, rooms, dms, contacts, onForward, onClose }) {
   )
 }
 
-// ─────────────────────────────────────────────────────────────
-//  DELETE CONFIRM
-// ─────────────────────────────────────────────────────────────
 function DeleteConfirm({ isOwn, onDelete, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
@@ -388,9 +380,6 @@ function DeleteConfirm({ isOwn, onDelete, onClose }) {
   )
 }
 
-// ─────────────────────────────────────────────────────────────
-//  MESSAGE ITEM
-// ─────────────────────────────────────────────────────────────
 export function MessageItem({ message, prevMessage, onDelete, onReply, onForward, rooms = [], dms = [], contacts = [] }) {
   const { user } = useAuth();
   const [contextMenu, setContextMenu] = useState(null);
@@ -402,8 +391,6 @@ export function MessageItem({ message, prevMessage, onDelete, onReply, onForward
   const isOwn      = message.sender === user?.username;
   const showAvatar = !prevMessage || prevMessage.sender !== message.sender;
   const isDeleted  = message.deleted || message.deletedForMe;
-  
-  // NEW: Identify if the message sender is the AI
   const isAiSender = message.sender?.replace(/\s/g, '').toLowerCase() === 'sphereai';
 
   if (isDeleted) return (
@@ -450,7 +437,6 @@ export function MessageItem({ message, prevMessage, onDelete, onReply, onForward
           {!isOwn && showAvatar && (
             <span className="text-[10px] font-black uppercase tracking-widest mb-2 ml-1 text-slate-400 flex items-center">
               {message.sender}
-              {/* NEW: AI Badge for the chat view */}
               {isAiSender && <span className="ml-2 px-1.5 py-0.5 rounded-[4px] text-[8px] bg-blue-500/20 text-blue-500 font-extrabold tracking-widest">BOT</span>}
             </span>
           )}
@@ -508,7 +494,7 @@ export function MessageItem({ message, prevMessage, onDelete, onReply, onForward
 }
 
 // ─────────────────────────────────────────────────────────────
-//  MESSAGE INPUT
+//  MESSAGE INPUT (With Red Stop Button Fix)
 // ─────────────────────────────────────────────────────────────
 export default function MessageInput({ onSend, onTyping, disabled, roomName, activeType, threadId }) {
   const [text,          setText]       = useState('')
@@ -523,7 +509,6 @@ export default function MessageInput({ onSend, onTyping, disabled, roomName, act
   const timerRef     = useRef(null)
   const fileRef      = useRef(null)
 
-  // NEW: Identify if the user is chatting with the AI
   const isAiChat = roomName?.replace(/\s/g, '').toLowerCase() === 'sphereai';
 
   const handleSend = () => {
@@ -546,26 +531,21 @@ export default function MessageInput({ onSend, onTyping, disabled, roomName, act
     } catch { setUploadErr('Transfer failed.'); setAttFile(null); } finally { setUploading(false); }
   }
 
-  
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      
-      // Detect if the user is on an iPhone/Safari or a PC/Android
       let mimeType = '';
       if (MediaRecorder.isTypeSupported('audio/webm')) {
         mimeType = 'audio/webm';
       } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
-        mimeType = 'audio/mp4'; // iOS Safari requires this
+        mimeType = 'audio/mp4'; 
       }
 
-      // Start recording with the correct format for their specific device
       const mr = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
       chunksRef.current = [];
       mr.ondataavailable = e => chunksRef.current.push(e.data);
       
       mr.onstop = async () => {
-        // Fallback checks to ensure we use the absolute correct extension
         const actualMime = mimeType || chunksRef.current[0]?.type || 'audio/mp4';
         const isApple = actualMime.includes('mp4') || actualMime.includes('m4a');
         const finalExtension = isApple ? 'm4a' : 'webm';
@@ -589,7 +569,6 @@ export default function MessageInput({ onSend, onTyping, disabled, roomName, act
   }
 
   return (
-    
     <div className={`transition-all duration-300 ${disabled ? 'opacity-50 pointer-events-none grayscale' : ''}`} style={{ background: 'var(--bg-panel)' }}>
       {attFile && (
         <div className="mb-4 flex items-center gap-4 p-3 rounded-3xl animate-fade-in mx-1 border" style={{ background: 'var(--surface-04)', borderColor: 'var(--border-subtle)' }}>
@@ -624,9 +603,22 @@ export default function MessageInput({ onSend, onTyping, disabled, roomName, act
         />
 
         {!text.trim() && !attUrl ? (
-          <button disabled={disabled} onClick={recording ? () => { mediaRef.current.stop(); setRecording(false); clearInterval(timerRef.current); } : startRecording} 
-            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${recording ? 'bg-rose-500 text-white animate-pulse' : 'text-slate-400 hover:bg-white/10 hover:text-slate-200'}`}>
-            {recording ? '■' : <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 1v11m0 0a3 3 0 100-6 3 3 0 000 6zm7-3a7 7 0 01-14 0" strokeWidth={2} strokeLinecap="round"/></svg>}
+          <button 
+            disabled={disabled} 
+            onClick={recording ? () => { mediaRef.current.stop(); setRecording(false); clearInterval(timerRef.current); } : startRecording} 
+            // 🌟 FIX: Styled active recording button with solid red background and pulsing ring
+            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+              recording 
+                ? 'bg-rose-600 text-white shadow-lg shadow-rose-500/50 animate-pulse scale-105' 
+                : 'text-slate-400 hover:bg-white/10 hover:text-slate-200'
+            }`}
+          >
+            {recording ? (
+              // Solid white square stop icon inside the red circle
+              <div className="w-3.5 h-3.5 bg-white rounded-[2px]" />
+            ) : (
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 1v11m0 0a3 3 0 100-6 3 3 0 000 6zm7-3a7 7 0 01-14 0" strokeWidth={2} strokeLinecap="round"/></svg>
+            )}
           </button>
         ) : (
           <button onClick={handleSend} disabled={uploading || disabled} className="bg-blue-600 hover:bg-blue-700 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg active:scale-95 transition-all">
