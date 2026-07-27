@@ -2,7 +2,7 @@ import { Client } from '@stomp/stompjs'
 import SockJS from 'sockjs-client'
 
 // ── SECURED: Dynamic Base URL via Environment Variables ──────
-const rawServerUrl = import.meta.env.VITE_API_URL || 'https://chatsphere-backend-817v.onrender.com';
+const rawServerUrl =  'https://chatsphere-backend-817v.onrender.com';
 
 // Ensure HTTPS protocol is used on HTTPS hosted domains (Vercel)
 const secureServerUrl = rawServerUrl.replace(/^http:\/\//, 'https://');
