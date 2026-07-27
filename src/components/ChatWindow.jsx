@@ -489,7 +489,7 @@ if (!room) return (
           <MessageInput
             onSend={handleSend}
             onTyping={handleTyping}
-            disabled={false}
+            disabled={isAiThinking} // 🌟 FIX: Lock input when AI is thinking
             roomName={isDM ? (otherUser?.displayName || otherUser?.username) : room?.name}
             isDM={isDM}
             activeType={activeType}
