@@ -1,17 +1,16 @@
+import { useEffect } from 'react' 
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import ChatPage from './pages/ChatPage'
-import ForgotPasswordPage from './pages/ForgotPasswordPage' // ── Added Recovery Page ──
+import ForgotPasswordPage from './pages/ForgotPasswordPage' 
 
 function PrivateRoute({ children }) {
   const { isAuthenticated, loading } = useAuth()
 
-  // ── REDESIGNED: Premium Blue Loading Screen ──
   if (loading) return (
-    // 🌟 FIX: Changed min-h-screen to min-h-[100dvh] for mobile browsers
     <div className="min-h-[100dvh] flex flex-col items-center justify-center gap-6" style={{ background: 'var(--bg-base)' }}>
       {/* Blue Sparkle Logo Animation */}
       <div className="w-16 h-16 rounded-2xl flex items-center justify-center animate-pulse"
@@ -52,6 +51,13 @@ function PublicRoute({ children }) {
 }
 
 export default function App() {
+  
+  // the moment ANY page on your Vercel site is accessed.
+  useEffect(() => {
+    fetch('https://chatsphere-backend-817v.onrender.com/error')
+      .catch(() => {}); // Silent catch
+  }, []);
+
   return (
     <ThemeProvider>
       <AuthProvider>
