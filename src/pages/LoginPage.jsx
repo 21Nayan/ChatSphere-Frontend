@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react' // 🌟 FIX: Imported useEffect
 import { Link, useNavigate } from 'react-router-dom'
 import { authAPI } from '../services/api'
 import { useAuth } from '../context/AuthContext'
@@ -24,8 +24,14 @@ export default function LoginPage() {
   const { login } = useAuth()
   const [form,     setForm]    = useState({ username: '', password: '' })
   const [error,    setError]   = useState('')
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading]  = useState(false)
   const [showPw,   setShowPw]  = useState(false)
+
+  // 🌟 FIX: Wake up Render immediately when the Login page loads
+  useEffect(() => {
+    fetch('https://chatsphere-backend-817v.onrender.com/error')
+      .catch(() => {}); // Silent catch so it doesn't log errors to the console
+  }, []);
 
   const handleChange = e => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -158,7 +164,6 @@ export default function LoginPage() {
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Security Key</label>
-              {/* 🌟 FIX: Updated Forgot? link to go to the recovery page 🌟 */}
               <Link to="/forgot-password" 
                 className="text-[10px] font-black uppercase tracking-widest transition-colors text-[var(--accent-curator)] hover:brightness-125">
                 Forgot?
